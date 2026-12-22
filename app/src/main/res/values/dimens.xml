@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_padding">20dp</dimen>
+    <dimen name="card_padding">16dp</dimen>
+    <dimen name="card_radius">20dp</dimen>
+    <dimen name="control_radius">12dp</dimen>
+    <dimen name="input_radius">14dp</dimen>
+    <dimen name="pill_radius">26dp</dimen>
+    <dimen name="content_max_width">560dp</dimen>
+    <dimen name="chip_padding_h">10dp</dimen>
+    <dimen name="chip_padding_v">6dp</dimen>
+    <dimen name="chip_margin_h">-8dp</dimen>
+    <dimen name="dot_size">10dp</dimen>
+    <dimen name="terminal_dot_size">8dp</dimen>
+    <dimen name="terminal_dot_gap">6dp</dimen>
+    <dimen name="terminal_header_gap">8dp</dimen>
+    <dimen name="stroke_width">1dp</dimen>
+    <dimen name="touch_target">48dp</dimen>
+    <dimen name="fading_edge_length">24dp</dimen>
+    <dimen name="card_elevation">2dp</dimen>
+    <dimen name="gap_sm">8dp</dimen>
+    <dimen name="gap_md">12dp</dimen>
+    <dimen name="gap_lg">16dp</dimen>
+    <dimen name="gap_xl">24dp</dimen>
+    <dimen name="button_padding_v">14dp</dimen>
+    <dimen name="button_padding_h">20dp</dimen>
+    <dimen name="text_title">28sp</dimen>
+    <dimen name="text_body">17sp</dimen>
+    <dimen name="text_section">13sp</dimen>
+    <dimen name="text_footnote">12sp</dimen>
+    <dimen name="text_log">11sp</dimen>
+    <dimen name="text_line_gap">2dp</dimen>
+    <dimen name="terminal_title_size">11sp</dimen>
+</resources>

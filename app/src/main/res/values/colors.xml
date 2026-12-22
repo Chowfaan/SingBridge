@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#F2F2F7</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_glass">#D9FFFFFF</color>
+    <color name="surface_log">#1C1C1E</color>
+    <color name="text_primary">#1C1C1E</color>
+    <color name="text_secondary">#6D6D72</color>
+    <color name="accent">#007AFF</color>
+    <color name="accent_text">#0062CC</color>
+    <color name="accent_container">#E1EEFF</color>
+    <color name="ok">#34C759</color>
+    <color name="ok_text">#1E7B34</color>
+    <color name="warn">#FF9500</color>
+    <color name="warn_text">#A14E00</color>
+    <color name="error">#FF3B30</color>
+    <color name="btn_text">#FFFFFF</color>
+    <color name="separator">#E3E3E8</color>
+    <color name="card_stroke">#E3E3E8</color>
+    <color name="log_text">#E8E8ED</color>
+    <color name="terminal_title">#A1A1A6</color>
+    <color name="terminal_dot">#4A4A4E</color>
+    <color name="ripple_on_accent">#33FFFFFF</color>
+    <color name="mask">#FFFFFF</color>
+    <color name="dot_idle">#C7C7CC</color>
+    <color name="ic_launcher_background">#FFFFFF</color>
+</resources>

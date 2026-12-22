@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<svg x="106" y="87" width="300" height="338" viewBox="148 90 728 820">
+  <defs>
+    <linearGradient id="bg25" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#242F37"/>
+      <stop offset="1" stop-color="#0D1317"/>
+    </linearGradient>
+    <radialGradient id="spot25" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#46565F" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#46565F" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft25" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <linearGradient id="top25" gradientUnits="userSpaceOnUse" x1="330" y1="320" x2="700" y2="490">
+      <stop offset="0" stop-color="#445863"/>
+      <stop offset="1" stop-color="#394C57"/>
+    </linearGradient>
+    <linearGradient id="left25" gradientUnits="userSpaceOnUse" x1="269.5" y1="480" x2="512" y2="720">
+      <stop offset="0" stop-color="#26323A"/>
+      <stop offset="1" stop-color="#1F2A31"/>
+    </linearGradient>
+    <linearGradient id="right25" gradientUnits="userSpaceOnUse" x1="512" y1="650" x2="754.5" y2="500">
+      <stop offset="0" stop-color="#30404A"/>
+      <stop offset="1" stop-color="#374854"/>
+    </linearGradient>
+    <filter id="grain25" x="0" y="0" width="280" height="280" filterUnits="userSpaceOnUse">
+      <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="4" seed="17" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.45 0 0 0 -0.1"/>
+    </filter>
+    <filter id="grainD25" x="0" y="0" width="280" height="280" filterUnits="userSpaceOnUse">
+      <feTurbulence type="fractalNoise" baseFrequency="0.28" numOctaves="4" seed="41" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.02  0 0 0 0 0.05  0 0 0 0 0.07  0.45 0 0 0 -0.1"/>
+    </filter>
+    <clipPath id="clipTopD"><path d="M512 262 754.5 402 512 542 269.5 402Z"/></clipPath>
+    <clipPath id="clipLeftD"><path d="M269.5 402 512 542 512 812 269.5 672Z"/></clipPath>
+    <clipPath id="clipRightD"><path d="M512 542 754.5 402 754.5 672 512 812Z"/></clipPath>
+  </defs>
+  <g transform="translate(-225.28 -273.28) scale(1.44)">
+<!-- deep cardboard faces -->
+  <path d="M512 262 754.5 402 512 542 269.5 402Z" fill="url(#top25)"/>
+  <path d="M269.5 402 512 542 512 812 269.5 672Z" fill="url(#left25)"/>
+  <path d="M512 542 754.5 402 754.5 672 512 812Z" fill="url(#right25)"/>
+
+  <!-- paper grain, foreshortened per face -->
+  <g clip-path="url(#clipTopD)"><g transform="matrix(0.866 0.5 0.866 -0.5 269.5 402)">
+    <rect width="280" height="280" filter="url(#grain25)" opacity="0.30"/>
+    <rect width="280" height="280" filter="url(#grainD25)" opacity="0.38"/>
+  </g></g>
+  <g clip-path="url(#clipLeftD)"><g transform="matrix(0.866 0.5 0 0.96428 269.5 402)">
+    <rect width="280" height="280" filter="url(#grain25)" opacity="0.20"/>
+    <rect width="280" height="280" filter="url(#grainD25)" opacity="0.34"/>
+  </g></g>
+  <g clip-path="url(#clipRightD)"><g transform="matrix(0.866 -0.5 0 0.96428 512 542)">
+    <rect width="280" height="280" filter="url(#grain25)" opacity="0.25"/>
+    <rect width="280" height="280" filter="url(#grainD25)" opacity="0.34"/>
+  </g></g>
+
+  <!-- lid flap seam: two lid halves, paper-edge catchlight -->
+  <path d="M390.75 472 633.25 332" stroke="#141E24" stroke-width="4" fill="none" opacity="0.9"/>
+  <path d="M390.75 472 633.25 332" stroke="#6E8794" stroke-width="2" fill="none" opacity="0.7" transform="translate(0 -3)"/>
+
+  <!-- soft ambient occlusion at junctions -->
+  <path d="M269.5 402 512 542" stroke="#0B141A" stroke-width="10" opacity="0.28" filter="url(#soft25)" fill="none"/>
+  <path d="M512 542 754.5 402" stroke="#0B141A" stroke-width="10" opacity="0.22" filter="url(#soft25)" fill="none"/>
+  <path d="M512 542 512 812" stroke="#060D11" stroke-width="9" opacity="0.30" filter="url(#soft25)" fill="none"/>
+
+  <!-- paper-edge highlights on the top edges -->
+  <path d="M512 262 754.5 402" stroke="#66808D" stroke-width="2.5" fill="none"/>
+  <path d="M512 262 269.5 402" stroke="#5A737F" stroke-width="2.5" fill="none"/>
+  <path d="M269.5 402 512 542 754.5 402" stroke="#4E6773" stroke-width="2" fill="none" opacity="0.9"/>
+  <path d="M512 542 512 812" stroke="#445963" stroke-width="2" fill="none" opacity="0.9"/>
+
+  <!-- original two-tone tape, aligned tails -->
+  <path d="M356.8 351.6 390.75 332 633.25 472 599.3 491.6Z" fill="#99AAB5"/>
+  <path d="M390.75 332 424.7 312.4 667.2 452.4 633.25 472Z" fill="#E1E8ED"/>
+  <path d="M599.3 491.6 633.25 472 633.25 592 599.3 611.6Z" fill="#8296A1"/>
+  <path d="M633.25 472 667.2 452.4 667.2 572.4 633.25 592Z" fill="#CCD6DD"/>
+  <!-- tape soft shadow onto the paper -->
+  <path d="M360 358 602.5 498" stroke="#000000" opacity="0.25" stroke-width="7" filter="url(#soft25)" fill="none"/>
+  </g>
+</svg>
+<svg x="166" y="169" width="180" height="174" viewBox="0 0 353 342" opacity="0.85"><path fill="#FFFFFF" d="M 297.5 0 Q 301.5 -0.5 302 2.5 L 308 23.5 L 314 53.5 L 314 58.5 L 316 64.5 L 317 75.5 L 326 124.5 L 330 156.5 L 332 163.5 L 332 169.5 L 333 170.5 L 333 176.5 L 334 177.5 L 334 183.5 L 335 184.5 L 335 190.5 L 340 219.5 L 340 226.5 L 342 234.5 L 342 241.5 L 344 249.5 L 346 273.5 L 347 274.5 L 349 301.5 L 350 302.5 L 350 314.5 L 351 315.5 L 351 328.5 L 349.5 331 L 335.5 334 L 308.5 335 L 307.5 336 L 185.5 338 L 184.5 337 L 108.5 336 L 107.5 335 L 93.5 335 L 92.5 334 L 76.5 333 L 70.5 330 L 50.5 329 Q 25.8 324.7 13 308.5 Q 0.7 295.3 2 268.5 Q 5.4 248.4 18.5 238 L 34.5 228 Q 39.6 225.6 48.5 227 L 53 230.5 L 54 232.5 L 51.5 237 L 35.5 248 L 30 253.5 L 24 265.5 L 24 277.5 L 27 286.5 L 33.5 295 Q 45.8 306.2 70.5 305 L 75 258.5 L 76 257.5 L 76 249.5 L 77 248.5 L 77 240.5 L 78 239.5 L 78 231.5 L 80 222.5 L 80 214.5 L 81 213.5 L 81 206.5 L 82 205.5 L 82 198.5 L 83 197.5 L 83 190.5 L 84 189.5 L 84 182.5 L 85 181.5 L 85 174.5 L 86 173.5 L 86 166.5 L 88 158.5 L 88 151.5 L 91 136.5 L 94 108.5 L 109 21.5 L 114 3.5 L 116.5 1 L 123.5 2 L 134 11.5 Q 150.8 32.7 163.5 58 L 190.5 53 L 230.5 53 L 231.5 54 L 247.5 55 L 260.5 58 L 283 15.5 L 295.5 1 L 297.5 0 Z M 149 118 L 143 121 L 137 130 L 137 137 L 140 143 L 149 148 L 156 148 L 162 145 L 167 137 L 167 130 L 164 124 L 156 118 L 149 118 Z M 272 118 L 266 121 L 260 130 L 260 137 L 263 143 L 272 148 L 279 148 L 285 145 L 290 137 L 290 130 L 287 124 L 279 118 L 272 118 Z M 211 163 L 209 166 L 204 170 L 194 169 L 193 171 L 197 173 Q 208 175 212 168 L 219 173 Q 227 175 230 171 L 230 169 Q 225 168 224 170 L 218 169 L 213 164 L 211 163 Z "/></svg>
+</svg>

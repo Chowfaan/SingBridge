@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SingBridge</string>
+    <string name="app_subtitle">Clash / Base64 订阅 → sing-box 本地转换</string>
+    <string name="section_service">服务</string>
+    <string name="section_sub">订阅链接</string>
+    <string name="section_log">日志</string>
+    <string name="terminal_title">终端</string>
+    <string name="status_running">运行中</string>
+    <string name="status_stopped">已停止</string>
+    <string name="status_error">出错</string>
+    <string name="battery_exempt">电池优化：已豁免</string>
+    <string name="battery_ask">电池优化：未豁免 · 点此申请</string>
+    <string name="hint">粘贴 Clash 或 Base64 订阅链接</string>
+    <string name="btn_start">启动服务</string>
+    <string name="btn_stop">停止服务</string>
+    <string name="copy_addr">复制地址</string>
+    <string name="copy_log">复制日志</string>
+    <string name="need_url">请先输入订阅链接</string>
+    <string name="not_running">服务未运行</string>
+    <string name="copied">已复制</string>
+    <string name="usage">在 sing-box (SFA) 中添加远程配置，地址填上面显示的 http://127.0.0.1:9615/sub，刷新即自动转换为最新订阅。若后台被系统杀掉，请在系统设置中允许本应用自启动与后台运行。</string>
+</resources>

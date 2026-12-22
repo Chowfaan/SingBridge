@@ -1,0 +1,10 @@
+build/
+.gradle/
+local.properties
+.idea/
+*.iml
+captures/
+app/src/main/jniLibs/
+rust/target/
+keystore/
+keystore.properties

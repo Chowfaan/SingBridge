@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="SectionLabel">
+        <item name="android:textSize">@dimen/text_section</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0.06</item>
+    </style>
+
+    <style name="SurfaceCard">
+        <item name="android:background">@drawable/bg_surface</item>
+        <item name="android:padding">@dimen/card_padding</item>
+        <item name="android:elevation">@dimen/card_elevation</item>
+    </style>
+
+    <style name="ConsoleCard">
+        <item name="android:background">@drawable/bg_log</item>
+        <item name="android:padding">@dimen/card_padding</item>
+    </style>
+
+    <style name="StatusTitle">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TerminalLabel">
+        <item name="android:textSize">@dimen/terminal_title_size</item>
+        <item name="android:textColor">@color/terminal_title</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:typeface">monospace</item>
+    </style>
+
+    <style name="UrlInput" parent="@android:style/Widget.DeviceDefault.EditText">
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:padding">@dimen/card_padding</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
+    </style>
+
+    <style name="AppButton" parent="@android:style/Widget.DeviceDefault.Button">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="AppButton.Primary">
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="android:textColor">@color/btn_text</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingVertical">@dimen/button_padding_v</item>
+        <item name="android:paddingHorizontal">@dimen/button_padding_h</item>
+    </style>
+
+    <style name="AppButton.Secondary">
+        <item name="android:background">@drawable/bg_button_secondary</item>
+        <item name="android:textColor">@color/accent_text</item>
+        <item name="android:paddingVertical">@dimen/button_padding_v</item>
+        <item name="android:paddingHorizontal">@dimen/button_padding_h</item>
+    </style>
+</resources>

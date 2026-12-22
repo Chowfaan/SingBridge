@@ -1,0 +1,4 @@
+-keep class com.responseapi.singbridge.NativeCore { *; }
+-keep class com.responseapi.singbridge.NativeLogSink { public void log(java.lang.String); }
+-keep class com.responseapi.singbridge.MaxWidthLayout { *; }
+-keepclasseswithmembernames,includedescriptorclasses class * { native <methods>; }
