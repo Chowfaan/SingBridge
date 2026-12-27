@@ -1,0 +1,3 @@
+-keep class com.responseapi.singbridge.NativeCore { *; }
+-keep class com.responseapi.singbridge.NativeLogSink { public void log(java.lang.String); }
+-keepclasseswithmembernames,includedescriptorclasses class * { native <methods>; }

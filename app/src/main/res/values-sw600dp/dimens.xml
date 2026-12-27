@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_padding">32dp</dimen>
+    <dimen name="content_max_width">640dp</dimen>
+    <dimen name="section_spacing">32dp</dimen>
+    <dimen name="item_spacing">16dp</dimen>
+    <dimen name="small_spacing">12dp</dimen>
+    <dimen name="hero_glyph_size">112dp</dimen>
+    <dimen name="brand_mark_size">28dp</dimen>
+    <dimen name="field_min_height">56dp</dimen>
+    <dimen name="fab_clearance">120dp</dimen>
+</resources>
