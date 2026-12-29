@@ -8,24 +8,131 @@ use crate::route;
 use crate::util::as_str_val;
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
+use std::thread;
 use std::time::Instant;
+
+fn worker_count(items: usize) -> usize {
+    if items <= 1 {
+        return 1;
+    }
+    let cores = thread::available_parallelism()
+        .map(|count| count.get())
+        .unwrap_or(1);
+    cores.min(items).max(1)
+}
+
+fn parse_all(texts: &[&str]) -> Result<Vec<ParsedConfig>, String> {
+    let workers = worker_count(texts.len());
+    if workers <= 1 {
+        return texts
+            .iter()
+            .enumerate()
+            .map(|(index, text)| {
+                input::parse(text).map_err(|error| format!("订阅 {}: {}", index + 1, error))
+            })
+            .collect();
+    }
+    let chunk_size = (texts.len() + workers - 1) / workers;
+    let mut results: Vec<Result<ParsedConfig, String>> = Vec::with_capacity(texts.len());
+    thread::scope(|scope| {
+        let handles: Vec<_> = texts
+            .chunks(chunk_size)
+            .enumerate()
+            .map(|(chunk_index, chunk)| {
+                scope.spawn(move || {
+                    chunk
+                        .iter()
+                        .enumerate()
+                        .map(|(offset, text)| {
+                            let index = chunk_index * chunk_size + offset;
+                            input::parse(text)
+                                .map_err(|error| format!("订阅 {}: {}", index + 1, error))
+                        })
+                        .collect::<Vec<_>>()
+                })
+            })
+            .collect();
+        for handle in handles {
+            results.extend(handle.join().expect("解析线程异常"));
+        }
+    });
+    results.into_iter().collect()
+}
+
+struct SourceRules {
+    output: route::RuleOutput,
+    definitions: Vec<Value>,
+}
+
+fn convert_source(
+    parsed: &ParsedConfig,
+    source_nodes: &nodes::NodeSourceIndex,
+    china_available: bool,
+    port: u16,
+) -> Result<SourceRules, String> {
+    let policy = PolicyMap::new(parsed, source_nodes);
+    let rule_output = route::convert_rules(parsed, &policy, china_available);
+    let definitions = build_rule_sets(parsed, &rule_output.rules, china_available, port)?;
+    Ok(SourceRules {
+        output: rule_output,
+        definitions,
+    })
+}
+
+fn convert_sources(
+    parsed_sources: &[ParsedConfig],
+    merged_sources: &[nodes::NodeSourceIndex],
+    china_available: bool,
+    port: u16,
+) -> Result<Vec<SourceRules>, String> {
+    let workers = worker_count(parsed_sources.len());
+    if workers <= 1 {
+        return parsed_sources
+            .iter()
+            .zip(merged_sources.iter())
+            .map(|(parsed, source_nodes)| convert_source(parsed, source_nodes, china_available, port))
+            .collect();
+    }
+    let pairs: Vec<(&ParsedConfig, &nodes::NodeSourceIndex)> = parsed_sources
+        .iter()
+        .zip(merged_sources.iter())
+        .collect();
+    let chunk_size = (pairs.len() + workers - 1) / workers;
+    let mut results: Vec<Result<SourceRules, String>> = Vec::with_capacity(pairs.len());
+    thread::scope(|scope| {
+        let handles: Vec<_> = pairs
+            .chunks(chunk_size)
+            .map(|chunk| {
+                scope.spawn(move || {
+                    chunk
+                        .iter()
+                        .map(|(parsed, source_nodes)| {
+                            convert_source(parsed, source_nodes, china_available, port)
+                        })
+                        .collect::<Vec<_>>()
+                })
+            })
+            .collect();
+        for handle in handles {
+            results.extend(handle.join().expect("规则线程异常"));
+        }
+    });
+    results.into_iter().collect()
+}
 
 pub fn convert_many(texts: &[&str], china: &[String], port: u16) -> Result<String, String> {
     if texts.is_empty() {
         return Err("no subscriptions".to_string());
     }
     let started = Instant::now();
-    let mut parsed_sources = Vec::with_capacity(texts.len());
-    let mut raw_nodes = Vec::with_capacity(texts.len());
+    let mut parsed_sources = parse_all(texts)?;
+    let mut raw_nodes = Vec::with_capacity(parsed_sources.len());
     let mut node_count = 0usize;
     let mut group_count = 0usize;
-    for (index, text) in texts.iter().enumerate() {
-        let mut parsed = input::parse(text)
-            .map_err(|error| format!("订阅 {}: {}", index + 1, error))?;
+    for parsed in parsed_sources.iter_mut() {
         node_count += parsed.nodes.len();
         group_count += parsed.groups.len();
         raw_nodes.push(std::mem::take(&mut parsed.nodes));
-        parsed_sources.push(parsed);
     }
     log(&format!(
         "阶段[提取配置] {}ms 订阅={} 节点={} 分组={}",
@@ -47,19 +154,17 @@ pub fn convert_many(texts: &[&str], china: &[String], port: u16) -> Result<Strin
     ));
 
     let rule_started = Instant::now();
+    let china_available = !china.is_empty();
+    let per_source = convert_sources(&parsed_sources, &merged.sources, china_available, port)?;
     let mut rules = Vec::new();
     let mut seen_rules = HashSet::new();
     let mut skipped = 0usize;
     let mut rule_sets = RuleSetRegistry::new();
     let mut test_url: Option<String> = None;
-    for (parsed, source_nodes) in parsed_sources.iter().zip(merged.sources.iter()) {
-        let policy = PolicyMap::new(parsed, source_nodes);
-        let rule_output = route::convert_rules(parsed, &policy, !china.is_empty());
-        skipped += rule_output.skipped;
-        let definitions =
-            build_rule_sets(parsed, &rule_output.rules, !china.is_empty(), port)?;
-        let mapping = rule_sets.add(definitions);
-        let mut source_rules = rule_output.rules;
+    for (parsed, source) in parsed_sources.iter().zip(per_source) {
+        skipped += source.output.skipped;
+        let mapping = rule_sets.add(source.definitions);
+        let mut source_rules = source.output.rules;
         route::remap_rule_set_tags(&mut source_rules, &mapping);
         for rule in source_rules {
             if seen_rules.insert(rule.to_string()) {

@@ -161,8 +161,7 @@ pub extern "system" fn Java_com_responseapi_singbridge_NativeCore_nativeRuleSet<
     let mut result: jstring = std::ptr::null_mut();
     unowned_env
         .with_env(|env| -> jni::errors::Result<()> {
-            let ruleset = CN_RULESET_JSON.get().cloned().unwrap_or_default();
-            let value = JString::from_str(env, ruleset)?;
+            let value = JString::from_str(env, rule_set())?;
             result = value.into_raw();
             Ok(())
         })
@@ -181,11 +180,11 @@ fn cache_key(texts: &[&str], china: &[String], port: u16) -> u64 {
     hasher.finish()
 }
 
-fn convert_subscription(text: &str, port: u16) -> Result<String, String> {
+pub fn convert_subscription(text: &str, port: u16) -> Result<String, String> {
     convert_subscriptions(&[text], port)
 }
 
-fn convert_subscriptions(texts: &[&str], port: u16) -> Result<String, String> {
+pub fn convert_subscriptions(texts: &[&str], port: u16) -> Result<String, String> {
     let china = CHINA_CIDRS.get().map(|list| list.as_slice()).unwrap_or(&[]);
     let key = cache_key(texts, china, port);
     let cached = CACHE.lock().ok().and_then(|guard| {
@@ -206,6 +205,10 @@ fn convert_subscriptions(texts: &[&str], port: u16) -> Result<String, String> {
         });
     }
     Ok(output)
+}
+
+pub fn rule_set() -> String {
+    CN_RULESET_JSON.get().cloned().unwrap_or_default()
 }
 
 #[cfg(test)]

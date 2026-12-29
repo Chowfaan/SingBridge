@@ -52,7 +52,12 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleEventObserver
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 private data class StartAction(
@@ -87,12 +92,33 @@ fun MainScreen() {
         contract = ActivityResultContracts.RequestPermission(),
     ) { }
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            port = ConverterService.activePort
-            lastError = ConverterService.lastError
-            batteryExempt = isBatteryExempt(context)
-            delay(1000)
+    val lifecycleOwner = context as? LifecycleOwner
+    DisposableEffect(lifecycleOwner) {
+        val owner = lifecycleOwner ?: return@DisposableEffect onDispose {}
+        var job: Job? = null
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    job = scope.launch {
+                        while (isActive) {
+                            port = ConverterService.activePort
+                            lastError = ConverterService.lastError
+                            batteryExempt = isBatteryExempt(context)
+                            delay(1000)
+                        }
+                    }
+                }
+                Lifecycle.Event.ON_PAUSE -> {
+                    job?.cancel()
+                    job = null
+                }
+                else -> Unit
+            }
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose {
+            job?.cancel()
+            owner.lifecycle.removeObserver(observer)
         }
     }
 

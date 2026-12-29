@@ -42,7 +42,7 @@ class HttpServer(
         socket.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), 16)
         serverSocket = socket
         running = true
-        pool = Executors.newFixedThreadPool(4)
+        pool = Executors.newFixedThreadPool(2)
         Thread(this::acceptLoop, "http-accept").start()
     }
 
