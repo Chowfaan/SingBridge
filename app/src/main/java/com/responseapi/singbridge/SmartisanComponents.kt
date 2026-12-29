@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -68,6 +69,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 private const val PROJECTION_DECELERATION = 0.998f
@@ -807,27 +809,23 @@ internal fun SmartisanSheetFrame(
     val dragState = rememberDraggableState { delta ->
         dragOffset = (dragOffset + delta).coerceAtLeast(0f)
     }
-    val handleDrag: (Float) -> Unit = { velocity ->
+    val handleDrag: suspend CoroutineScope.(Float) -> Unit = { velocity ->
         val projected = dragOffset + project(velocity)
         if (projected > sheetHeight * 0.4f || velocity > 900f) {
-            scope.launch {
-                animate(
-                    initialValue = dragOffset,
-                    targetValue = sheetHeight.toFloat().coerceAtLeast(1f),
-                    initialVelocity = velocity,
-                    animationSpec = spring(dampingRatio = 1f, stiffness = 500f),
-                ) { value, _ -> dragOffset = value }
-                onDismiss()
-            }
+            animate(
+                initialValue = dragOffset,
+                targetValue = sheetHeight.toFloat().coerceAtLeast(1f),
+                initialVelocity = velocity,
+                animationSpec = spring(dampingRatio = 1f, stiffness = 500f),
+            ) { value, _ -> dragOffset = value }
+            onDismiss()
         } else {
-            scope.launch {
-                animate(
-                    initialValue = dragOffset,
-                    targetValue = 0f,
-                    initialVelocity = velocity,
-                    animationSpec = spring(dampingRatio = 0.8f, stiffness = 500f),
-                ) { value, _ -> dragOffset = value }
-            }
+            animate(
+                initialValue = dragOffset,
+                targetValue = 0f,
+                initialVelocity = velocity,
+                animationSpec = spring(dampingRatio = 0.8f, stiffness = 500f),
+            ) { value, _ -> dragOffset = value }
         }
     }
     Box(modifier = Modifier.fillMaxSize()) {
