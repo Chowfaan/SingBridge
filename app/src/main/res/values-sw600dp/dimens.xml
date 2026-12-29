@@ -5,6 +5,5 @@
     <dimen name="section_spacing">36dp</dimen>
     <dimen name="item_spacing">18dp</dimen>
     <dimen name="small_spacing">12dp</dimen>
-    <dimen name="hero_glyph_size">72dp</dimen>
     <dimen name="field_min_height">56dp</dimen>
 </resources>

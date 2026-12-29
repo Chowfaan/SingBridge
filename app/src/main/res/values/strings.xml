@@ -32,7 +32,7 @@
     <string name="field_placeholder">粘贴订阅链接</string>
     <string name="usage">支持 Clash、Base64、URI 列表与 sing-box JSON 订阅。\n\n勾选一条订阅时单独转换；勾选多条会合并节点与规则，统一生成节点选择、自动选择、手动选择三个策略组。\n\n在 SFA 中添加远程配置 http://127.0.0.1:9615/sub 即可刷新。日志按钮可查看日志；每次启动服务会清空日志。</string>
     <string name="about_title">关于</string>
-    <string name="about_description">Rust 订阅转换核心，Kotlin + Compose Material 3 Expressive 界面。</string>
+    <string name="about_description">Rust 订阅转换核心，Kotlin + Jetpack Compose 界面。</string>
     <string name="about_version">版本 %1$s</string>
     <string name="about_author">作者：Chowfaan</string>
     <string name="about_copyright">版权：© 2026 The Shop</string>
@@ -44,7 +44,7 @@
     <string name="about_view_license">项目许可证与声明</string>
     <string name="about_view_third_party">第三方组件与图标许可</string>
     <string name="about_back">返回</string>
-    <string name="about_tech">Rust · Kotlin · Jetpack Compose · Material 3 Expressive</string>
+    <string name="about_tech">Rust · Kotlin · Jetpack Compose</string>
     <string name="license_title">项目许可证与声明</string>
     <string name="third_party_title">第三方组件与图标许可</string>
     <string name="footer_caption" translatable="false">Chowfaan · MITNC-1.0 · GitHub</string>

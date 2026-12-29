@@ -5,10 +5,10 @@
     <dimen name="section_spacing">24dp</dimen>
     <dimen name="item_spacing">12dp</dimen>
     <dimen name="small_spacing">6dp</dimen>
-    <dimen name="hero_glyph_size">56dp</dimen>
     <dimen name="field_min_height">48dp</dimen>
-    <dimen name="fab_clearance">120dp</dimen>
     <dimen name="s_collapse_threshold">16dp</dimen>
+    <dimen name="s_status_dot">10dp</dimen>
+    <dimen name="fab_clearance">120dp</dimen>
 
     <dimen name="s_appbar_height">44dp</dimen>
     <dimen name="s_appbar_edge">8dp</dimen>
@@ -63,7 +63,6 @@
     <dimen name="s_menu_offset">6dp</dimen>
     <dimen name="s_menu_icon">20dp</dimen>
     <dimen name="s_menu_shadow">16dp</dimen>
-    <dimen name="s_hero_stroke">3dp</dimen>
 
     <dimen name="s_r_xs">6dp</dimen>
     <dimen name="s_r_sm">8dp</dimen>

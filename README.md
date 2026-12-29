@@ -4,7 +4,7 @@
 从 Clash YAML、通用 Base64 订阅、URI 列表或 sing-box JSON 中提取节点与规则，
 重新组装成通用 sing-box JSON 配置。
 
-界面与后台服务使用 Kotlin，界面基于 Jetpack Compose 与 Material 3 Expressive；
+界面与后台服务使用 Kotlin，界面基于 Jetpack Compose，采用 Apple 式布局与锤子式质感；
 订阅解析、节点提取与配置生成核心使用 Rust（JNI 调用）。
 
 ## 特性
@@ -33,7 +33,7 @@
 - 远程规则集使用 sing-box 1.14 的 `http_clients`、`http_client` 与 `default_http_client` 配置。
 - 前台服务常驻通知、电池优化豁免入口、复制地址与日志、启动时预热转换；每次启动服务会清空日志。
 - 日志通过底部面板查看与复制；文件写入异步化，界面刷新合并。
-- 界面使用 Jetpack Compose Material 3 Expressive：自定义高饱和配色、强调字体、大尺寸状态形状、自动旋转的状态图形、形状变形按钮与悬浮主操作按钮。
+- 界面使用 Jetpack Compose：分组卡片、大标题与半透明顶栏、弹簧动效，配合锤子式的细描边、内凹输入框与开关。
 - 关于面板展示作者、版权、GitHub 开源地址、项目许可证与第三方声明；应用内置 `LICENSE`、`NOTICE` 与 `THIRD_PARTY_NOTICES` 文本。
 - 仅构建 arm64-v8a。
 

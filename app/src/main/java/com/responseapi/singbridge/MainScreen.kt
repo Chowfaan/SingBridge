@@ -83,13 +83,6 @@ fun MainScreen() {
     var lastCount by remember { mutableIntStateOf(subscriptions.size) }
     var toastText by remember { mutableStateOf<String?>(null) }
     var toastToken by remember { mutableIntStateOf(0) }
-    val motionEnabled = remember {
-        Settings.Global.getFloat(
-            context.contentResolver,
-            Settings.Global.ANIMATOR_DURATION_SCALE,
-            1f,
-        ) > 0f
-    }
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { }
@@ -263,7 +256,6 @@ fun MainScreen() {
                     state = serviceState,
                     port = port,
                     error = lastError,
-                    motionEnabled = motionEnabled,
                     onCopyAddress = copyAddress,
                 )
                 Spacer(

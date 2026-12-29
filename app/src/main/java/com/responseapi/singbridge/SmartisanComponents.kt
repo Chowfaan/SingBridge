@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -370,10 +371,10 @@ internal fun SmartisanSwitch(
     var dragFraction by remember { mutableStateOf<Float?>(null) }
     val settled by animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.8f, stiffness = 600f),
+        animationSpec = spring(dampingRatio = 1f, stiffness = 500f),
         label = "switchThumb",
     )
-    val position = dragFraction ?: settled
+    val position = (dragFraction ?: settled).coerceIn(0f, 1f)
     Box(
         modifier = modifier
             .size(width, height)
@@ -438,7 +439,7 @@ internal fun SmartisanSwitch(
         Box(
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .padding(start = (width - thumbSize) * position)
+                .offset(x = (width - thumbSize) * position)
                 .size(thumbSize)
                 .shadow(
                     elevation = dimensionResource(R.dimen.s_switch_thumb_shadow),
