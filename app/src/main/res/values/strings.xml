@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SingBridge</string>
+    <string name="status_running">运行中</string>
+    <string name="status_stopped">已停止</string>
+    <string name="status_error">出错</string>
+    <string name="battery_exempt">电池优化：已豁免</string>
+    <string name="battery_ask">申请电池优化豁免</string>
+    <string name="btn_start">启动服务</string>
+    <string name="btn_stop">停止服务</string>
+    <string name="btn_merge">合并启动（%1$d）</string>
+    <string name="service_address" translatable="false">http://127.0.0.1:%1$d/sub</string>
+    <string name="service_eyebrow">本地订阅服务</string>
+    <string name="service_stopped_hint">勾选订阅后启动服务</string>
+    <string name="copy_addr">复制地址</string>
+    <string name="copy_log">复制日志</string>
+    <string name="copied">已复制</string>
+    <string name="log_title">日志</string>
+    <string name="log_empty">暂无日志</string>
+    <string name="menu_help">使用说明</string>
+    <string name="menu_more">更多</string>
+    <string name="close">关闭</string>
+    <string name="subscription_section">订阅</string>
+    <string name="subscription_label">订阅 %1$d</string>
+    <string name="subscription_caption">勾选启用；多选自动合并</string>
+    <string name="selected_count">已选 %1$d</string>
+    <string name="add_subscription">添加订阅</string>
+    <string name="remove_subscription">删除订阅 %1$d</string>
+    <string name="use_subscription">启用订阅 %1$d</string>
+    <string name="error_no_subscription">请至少勾选一个订阅</string>
+    <string name="error_empty_subscription">请填写已勾选订阅的链接</string>
+    <string name="field_placeholder">粘贴订阅链接</string>
+    <string name="usage">支持 Clash、Base64、URI 列表与 sing-box JSON 订阅。\n\n勾选一条订阅时单独转换；勾选多条会合并节点与规则，统一生成节点选择、自动选择、手动选择三个策略组。\n\n在 SFA 中添加远程配置 http://127.0.0.1:9615/sub 即可刷新。日志按钮可查看日志；每次启动服务会清空日志。</string>
+    <string name="about_title">关于</string>
+    <string name="about_description">Rust 订阅转换核心，Kotlin + Compose Material 3 Expressive 界面。</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_author">作者：Chowfaan</string>
+    <string name="about_copyright">版权：© 2026 The Shop</string>
+    <string name="about_license">MIT + NO CLAUDE License（MITNC-1.0）</string>
+    <string name="about_source">开源地址</string>
+    <string name="about_repo" translatable="false">github.com/Chowfaan/SingBridge</string>
+    <string name="about_repo_url" translatable="false">https://github.com/Chowfaan/SingBridge</string>
+    <string name="about_repo_open">打开 GitHub 仓库</string>
+    <string name="about_view_license">项目许可证与声明</string>
+    <string name="about_view_third_party">第三方组件与图标许可</string>
+    <string name="about_back">返回</string>
+    <string name="about_tech">Rust · Kotlin · Jetpack Compose · Material 3 Expressive</string>
+    <string name="license_title">项目许可证与声明</string>
+    <string name="third_party_title">第三方组件与图标许可</string>
+    <string name="footer_caption" translatable="false">Chowfaan · MITNC-1.0 · GitHub</string>
+    <string name="license_load_error">无法读取许可文本。</string>
+    <string name="repo_unavailable">无法打开链接</string>
+    <string name="help_confirm">好</string>
+</resources>
