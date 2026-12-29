@@ -22,18 +22,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -47,6 +45,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.dimensionResource
@@ -225,158 +224,173 @@ fun MainScreen() {
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            containerColor = LocalSmartisan.current.page,
-            topBar = {
-                SmartisanTopBar(title = stringResource(R.string.app_name)) {
-                    SmartisanIconButton(
-                        iconRes = R.drawable.ic_description,
-                        contentDescription = stringResource(R.string.log_title),
-                        onClick = { showLogs = true },
-                    )
-                    SmartisanIconButton(
-                        iconRes = R.drawable.ic_info,
-                        contentDescription = stringResource(R.string.about_title),
-                        onClick = { showAbout = true },
-                    )
-                    Box {
-                        SmartisanIconButton(
-                            iconRes = R.drawable.ic_more,
-                            contentDescription = stringResource(R.string.menu_more),
-                            onClick = { menuExpanded = true },
-                        )
-                        SmartisanMenu(
-                            expanded = menuExpanded,
-                            onDismiss = { menuExpanded = false },
-                        ) {
-                            SmartisanMenuItem(
-                                text = stringResource(R.string.menu_help),
-                                iconRes = R.drawable.ic_description,
-                                onClick = {
-                                    menuExpanded = false
-                                    showHelp = true
-                                },
-                            )
-                            SmartisanMenuDivider()
-                            SmartisanMenuItem(
-                                text = stringResource(
-                                    if (batteryExempt) {
-                                        R.string.battery_exempt
-                                    } else {
-                                        R.string.battery_ask
-                                    }
-                                ),
-                                iconRes = R.drawable.ic_info,
-                                enabled = !batteryExempt,
-                                onClick = {
-                                    menuExpanded = false
-                                    requestBatteryExemption(context)
-                                },
-                            )
-                        }
-                    }
-                }
-            },
-            bottomBar = {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.background)
-                        .navigationBarsPadding()
-                        .padding(
-                            horizontal = dimensionResource(R.dimen.screen_padding),
-                            vertical = dimensionResource(R.dimen.item_spacing),
-                        ),
-                ) {
-                    SmartisanPrimaryButton(
-                        text = startAction.label,
-                        iconRes = startAction.iconRes,
-                        enabled = true,
-                        onClick = { toggleService() },
-                    )
-                }
-            },
-        ) { innerPadding ->
-            Box(
+    val palette = LocalSmartisan.current
+    val collapseThresholdPx = with(LocalDensity.current) {
+        dimensionResource(R.dimen.s_collapse_threshold).toPx()
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(palette.page),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .statusBarsPadding()
+                .padding(top = dimensionResource(R.dimen.s_appbar_height))
+                .imePadding(),
+        ) {
+            Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .imePadding(),
-                contentAlignment = Alignment.TopCenter,
+                    .widthIn(max = dimensionResource(R.dimen.content_max_width))
+                    .fillMaxWidth()
+                    .padding(
+                        start = dimensionResource(R.dimen.screen_padding),
+                        end = dimensionResource(R.dimen.screen_padding),
+                    ),
             ) {
-                Column(
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = smartisanType().largeTitle,
+                    color = palette.text,
+                    modifier = Modifier.padding(
+                        top = dimensionResource(R.dimen.small_spacing),
+                        bottom = dimensionResource(R.dimen.item_spacing),
+                    ),
+                )
+                ServiceHero(
+                    state = serviceState,
+                    port = port,
+                    error = lastError,
+                    motionEnabled = motionEnabled,
+                    onCopyAddress = copyAddress,
+                )
+                Spacer(
+                    modifier = Modifier.height(
+                        dimensionResource(R.dimen.section_spacing)
+                    )
+                )
+                SubscriptionPanel(
+                    subscriptions = subscriptions,
+                    selectedCount = selectedCount,
+                    showErrors = showErrors,
+                    onUrlChange = { id, value ->
+                        updateSubscription(id) { it.copy(url = value) }
+                    },
+                    onEnabledChange = { id, checked ->
+                        updateSubscription(id) { it.copy(enabled = checked) }
+                    },
+                    onAdd = { addSubscription() },
+                    onRemove = { id -> removeSubscription(id) },
+                )
+                Spacer(
+                    modifier = Modifier.height(
+                        dimensionResource(R.dimen.section_spacing)
+                    )
+                )
+                val footerInteraction = remember { MutableInteractionSource() }
+                Row(
                     modifier = Modifier
-                        .fillMaxHeight()
-                        .widthIn(max = dimensionResource(R.dimen.content_max_width))
                         .fillMaxWidth()
-                        .verticalScroll(scrollState)
+                        .clickable(
+                            interactionSource = footerInteraction,
+                            indication = null,
+                            role = Role.Button,
+                            onClick = openRepository,
+                        )
                         .padding(
-                            start = dimensionResource(R.dimen.screen_padding),
-                            top = dimensionResource(R.dimen.item_spacing),
-                            end = dimensionResource(R.dimen.screen_padding),
-                            bottom = dimensionResource(R.dimen.section_spacing),
+                            vertical = dimensionResource(R.dimen.item_spacing)
                         ),
+                    horizontalArrangement = Arrangement.Center,
                 ) {
-                    ServiceHero(
-                        state = serviceState,
-                        port = port,
-                        error = lastError,
-                        motionEnabled = motionEnabled,
-                        onCopyAddress = copyAddress,
-                    )
-                    Spacer(
-                        modifier = Modifier.height(
-                            dimensionResource(R.dimen.section_spacing)
-                        )
-                    )
-                    SubscriptionPanel(
-                        subscriptions = subscriptions,
-                        selectedCount = selectedCount,
-                        showErrors = showErrors,
-                        onUrlChange = { id, value ->
-                            updateSubscription(id) { it.copy(url = value) }
-                        },
-                        onEnabledChange = { id, checked ->
-                            updateSubscription(id) { it.copy(enabled = checked) }
-                        },
-                        onAdd = { addSubscription() },
-                        onRemove = { id -> removeSubscription(id) },
-                    )
-                    Spacer(
-                        modifier = Modifier.height(
-                            dimensionResource(R.dimen.section_spacing)
-                        )
-                    )
-                    val footerInteraction = remember { MutableInteractionSource() }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(
-                                interactionSource = footerInteraction,
-                                indication = null,
-                                role = Role.Button,
-                                onClick = openRepository,
-                            )
-                            .padding(
-                                vertical = dimensionResource(R.dimen.item_spacing)
-                            ),
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.footer_caption),
-                            style = smartisanType().caption,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                    Spacer(
-                        modifier = Modifier.height(
-                            dimensionResource(R.dimen.section_spacing)
-                        )
+                    Text(
+                        text = stringResource(R.string.footer_caption),
+                        style = smartisanType().caption,
+                        color = palette.textTertiary,
+                        textAlign = TextAlign.Center,
                     )
                 }
+                Spacer(
+                    modifier = Modifier.height(
+                        dimensionResource(R.dimen.fab_clearance)
+                    )
+                )
+            }
+        }
+        SmartisanTopBar(
+            title = stringResource(R.string.app_name),
+            collapsed = scrollState.value > collapseThresholdPx,
+            modifier = Modifier.align(Alignment.TopCenter),
+        ) {
+            SmartisanIconButton(
+                iconRes = R.drawable.ic_description,
+                contentDescription = stringResource(R.string.log_title),
+                onClick = { showLogs = true },
+            )
+            SmartisanIconButton(
+                iconRes = R.drawable.ic_info,
+                contentDescription = stringResource(R.string.about_title),
+                onClick = { showAbout = true },
+            )
+            Box {
+                SmartisanIconButton(
+                    iconRes = R.drawable.ic_more,
+                    contentDescription = stringResource(R.string.menu_more),
+                    onClick = { menuExpanded = true },
+                )
+                SmartisanMenu(
+                    expanded = menuExpanded,
+                    onDismiss = { menuExpanded = false },
+                ) {
+                    SmartisanMenuItem(
+                        text = stringResource(R.string.menu_help),
+                        iconRes = R.drawable.ic_description,
+                        onClick = {
+                            menuExpanded = false
+                            showHelp = true
+                        },
+                    )
+                    SmartisanMenuDivider()
+                    SmartisanMenuItem(
+                        text = stringResource(
+                            if (batteryExempt) {
+                                R.string.battery_exempt
+                            } else {
+                                R.string.battery_ask
+                            }
+                        ),
+                        iconRes = R.drawable.ic_info,
+                        enabled = !batteryExempt,
+                        onClick = {
+                            menuExpanded = false
+                            requestBatteryExemption(context)
+                        },
+                    )
+                }
+            }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .background(palette.barMaterial)
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(
+                    horizontal = dimensionResource(R.dimen.screen_padding),
+                    vertical = dimensionResource(R.dimen.item_spacing),
+                ),
+        ) {
+            Box(
+                modifier = Modifier.widthIn(max = dimensionResource(R.dimen.content_max_width)),
+            ) {
+                SmartisanPrimaryButton(
+                    text = startAction.label,
+                    iconRes = startAction.iconRes,
+                    enabled = true,
+                    onClick = { toggleService() },
+                )
             }
         }
         toastText?.let { message ->

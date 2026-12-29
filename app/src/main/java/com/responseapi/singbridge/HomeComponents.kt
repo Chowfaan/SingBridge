@@ -13,7 +13,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,12 +42,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -79,7 +74,6 @@ internal fun ServiceHero(
 ) {
     val palette = LocalSmartisan.current
     val shape = RoundedCornerShape(dimensionResource(R.dimen.s_card_radius))
-    val hairline = dimensionResource(R.dimen.s_hairline)
     val statusText = stringResource(
         when (state) {
             ServiceUiState.Running -> R.string.status_running
@@ -91,16 +85,8 @@ internal fun ServiceHero(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize()
-            .shadow(
-                elevation = dimensionResource(R.dimen.s_card_shadow),
-                shape = shape,
-                clip = false,
-                ambientColor = palette.cardShadow,
-                spotColor = palette.cardShadow,
-            )
             .clip(shape)
             .background(palette.card)
-            .border(hairline, palette.cardBorder, shape)
             .padding(dimensionResource(R.dimen.screen_padding)),
     ) {
         Column(
@@ -117,7 +103,7 @@ internal fun ServiceHero(
                     Text(
                         text = stringResource(R.string.service_eyebrow),
                         style = smartisanType().bodySmall,
-                        color = palette.textHint,
+                        color = palette.textTertiary,
                     )
                     Text(
                         text = statusText,
@@ -134,8 +120,8 @@ internal fun ServiceHero(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(percent = 50))
-                        .background(palette.pillBg)
+                        .clip(RoundedCornerShape(dimensionResource(R.dimen.s_field_radius)))
+                        .background(palette.inputBg)
                         .padding(start = dimensionResource(R.dimen.item_spacing)),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -161,7 +147,7 @@ internal fun ServiceHero(
                         stringResource(R.string.service_stopped_hint)
                     },
                     style = smartisanType().bodyMedium,
-                    color = palette.textBody,
+                    color = palette.textSecondary,
                 )
             }
         }
@@ -196,7 +182,7 @@ private fun HeroGlyph(
                 ServiceUiState.Running -> {
                     rotate(rotation, pivot = center) {
                         drawArc(
-                            color = palette.accentTop,
+                            color = palette.accent,
                             startAngle = 0f,
                             sweepAngle = 270f,
                             useCenter = false,
@@ -216,20 +202,20 @@ private fun HeroGlyph(
                 }
                 ServiceUiState.Error -> {
                     drawCircle(
-                        color = palette.errorBottom,
+                        color = palette.error,
                         radius = radius,
                         center = center,
                         style = Stroke(width = line),
                     )
                     drawLine(
-                        color = palette.errorText,
+                        color = palette.error,
                         start = Offset(center.x, center.y - radius * 0.42f),
                         end = Offset(center.x, center.y + radius * 0.12f),
                         strokeWidth = line,
                         cap = StrokeCap.Round,
                     )
                     drawCircle(
-                        color = palette.errorText,
+                        color = palette.error,
                         radius = line * 0.7f,
                         center = Offset(center.x, center.y + radius * 0.42f),
                     )
@@ -265,21 +251,12 @@ internal fun SubscriptionPanel(
 ) {
     val palette = LocalSmartisan.current
     val shape = RoundedCornerShape(dimensionResource(R.dimen.s_card_radius))
-    val hairline = dimensionResource(R.dimen.s_hairline)
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize()
-            .shadow(
-                elevation = dimensionResource(R.dimen.s_card_shadow),
-                shape = shape,
-                clip = false,
-                ambientColor = palette.cardShadow,
-                spotColor = palette.cardShadow,
-            )
             .clip(shape)
             .background(palette.card)
-            .border(hairline, palette.cardBorder, shape)
             .padding(dimensionResource(R.dimen.screen_padding)),
     ) {
         Column(
@@ -292,30 +269,19 @@ internal fun SubscriptionPanel(
                     color = palette.text,
                     modifier = Modifier.weight(1f),
                 )
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(percent = 50))
-                        .background(palette.card)
-                        .border(dimensionResource(R.dimen.s_hairline_thin), palette.cardBorder, RoundedCornerShape(percent = 50))
-                        .padding(
-                            horizontal = dimensionResource(R.dimen.item_spacing),
-                            vertical = dimensionResource(R.dimen.small_spacing),
-                        ),
-                ) {
-                    Text(
-                        text = stringResource(R.string.selected_count, selectedCount),
-                        style = smartisanType().label,
-                        color = palette.textTitle,
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.selected_count, selectedCount),
+                    style = smartisanType().bodyMedium,
+                    color = palette.textSecondary,
+                )
             }
             Text(
                 text = stringResource(R.string.subscription_caption),
                 style = smartisanType().caption,
-                color = palette.textHint,
+                color = palette.textTertiary,
             )
             Column(
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.small_spacing)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.item_spacing)),
             ) {
                 subscriptions.forEachIndexed { index, entry ->
                     key(entry.id) {
@@ -363,7 +329,7 @@ private fun SubscriptionFieldRow(
             .fillMaxWidth()
             .heightIn(min = dimensionResource(R.dimen.s_row_height)),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.small_spacing)),
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.item_spacing)),
     ) {
         SmartisanSwitch(
             checked = entry.enabled,
@@ -395,32 +361,20 @@ internal fun SmartisanTextField(
 ) {
     val palette = LocalSmartisan.current
     val shape = RoundedCornerShape(dimensionResource(R.dimen.s_field_radius))
-    val hairline = dimensionResource(R.dimen.s_hairline)
     val textColor = if (isError) palette.errorText else palette.text
-    val borderColor = if (isError) palette.errorBorder else palette.inputBorder
     val fieldBg = if (isError) palette.errorBg else palette.inputBg
-    val iconTint = if (isError) palette.errorText else palette.textHint
+    val iconTint = if (isError) palette.errorText else palette.textTertiary
     Box(
         modifier = modifier
             .heightIn(min = dimensionResource(R.dimen.field_min_height))
             .clip(shape)
-            .background(fieldBg)
-            .drawBehind {
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(palette.insetShadow, Color.Transparent),
-                        startY = 0f,
-                        endY = size.height * 0.4f,
-                    )
-                )
-            }
-            .border(hairline, borderColor, shape),
+            .background(fieldBg),
         contentAlignment = Alignment.CenterStart,
     ) {
         BasicTextField(
             state = state,
             textStyle = smartisanType().body.copy(color = textColor),
-            cursorBrush = SolidColor(palette.accentTop),
+            cursorBrush = SolidColor(palette.accent),
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Uri,
                 imeAction = ImeAction.Done,
@@ -435,7 +389,7 @@ internal fun SmartisanTextField(
                         .fillMaxWidth()
                         .padding(
                             horizontal = dimensionResource(R.dimen.item_spacing),
-                            vertical = dimensionResource(R.dimen.small_spacing),
+                            vertical = dimensionResource(R.dimen.item_spacing),
                         ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

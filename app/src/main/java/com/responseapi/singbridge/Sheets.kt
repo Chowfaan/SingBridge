@@ -6,6 +6,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,9 +19,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -32,18 +34,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.text.style.TextAlign
 
 private const val SHEET_HEIGHT_FRACTION = 0.85f
 
@@ -68,28 +68,29 @@ fun LogSheet(
     SmartisanSheetFrame(
         onDismiss = onDismiss,
         heightFraction = SHEET_HEIGHT_FRACTION,
-    ) { close ->
-        SmartisanSheetHeader(
-            title = stringResource(R.string.log_title),
-            leading = {
-                SmartisanIconButton(
-                    iconRes = R.drawable.ic_close,
-                    contentDescription = stringResource(R.string.close),
-                    onClick = close,
-                )
-            },
-            trailing = {
-                SmartisanHeaderTextButton(
-                    text = stringResource(R.string.copy_log),
-                    iconRes = R.drawable.ic_content_copy,
-                    onClick = onCopy,
-                )
-            },
-        )
+        header = { close ->
+            SmartisanSheetHeader(
+                title = stringResource(R.string.log_title),
+                leading = {
+                    SmartisanIconButton(
+                        iconRes = R.drawable.ic_close,
+                        contentDescription = stringResource(R.string.close),
+                        onClick = close,
+                    )
+                },
+                trailing = {
+                    SmartisanHeaderTextButton(
+                        text = stringResource(R.string.copy_log),
+                        iconRes = R.drawable.ic_content_copy,
+                        onClick = onCopy,
+                    )
+                },
+            )
+        },
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
                 .background(palette.sheetBody)
                 .padding(dimensionResource(R.dimen.s_sheet_padding)),
         ) {
@@ -147,42 +148,55 @@ fun AboutSheet(
     SmartisanSheetFrame(
         onDismiss = onDismiss,
         heightFraction = SHEET_HEIGHT_FRACTION,
-    ) { close ->
-        SmartisanSheetHeader(
-            title = stringResource(
-                when (page) {
-                    AboutPage.About -> R.string.about_title
-                    AboutPage.License -> R.string.license_title
-                    AboutPage.ThirdParty -> R.string.third_party_title
-                }
-            ),
-            leading = if (page != AboutPage.About) {
-                {
+        header = { close ->
+            SmartisanSheetHeader(
+                title = stringResource(
+                    when (page) {
+                        AboutPage.About -> R.string.about_title
+                        AboutPage.License -> R.string.license_title
+                        AboutPage.ThirdParty -> R.string.third_party_title
+                    }
+                ),
+                leading = if (page != AboutPage.About) {
+                    {
+                        SmartisanIconButton(
+                            iconRes = R.drawable.ic_arrow_back,
+                            contentDescription = stringResource(R.string.about_back),
+                            onClick = { page = AboutPage.About },
+                        )
+                    }
+                } else {
+                    null
+                },
+                trailing = {
                     SmartisanIconButton(
-                        iconRes = R.drawable.ic_arrow_back,
-                        contentDescription = stringResource(R.string.about_back),
-                        onClick = { page = AboutPage.About },
+                        iconRes = R.drawable.ic_close,
+                        contentDescription = stringResource(R.string.close),
+                        onClick = close,
                     )
-                }
-            } else {
-                null
-            },
-            trailing = {
-                SmartisanIconButton(
-                    iconRes = R.drawable.ic_close,
-                    contentDescription = stringResource(R.string.close),
-                    onClick = close,
-                )
-            },
-        )
+                },
+            )
+        },
+    ) {
         AnimatedContent(
             targetState = page,
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
-                .background(palette.sheetBody),
+                .background(palette.sheetBody)
+                .weight(1f),
             transitionSpec = {
-                fadeIn(tween(150)) togetherWith fadeOut(tween(100))
+                val forward = targetState.ordinal > initialState.ordinal
+                val enter = if (forward) {
+                    slideInHorizontally(tween(220)) { it / 3 } + fadeIn(tween(180))
+                } else {
+                    slideInHorizontally(tween(220)) { -it / 3 } + fadeIn(tween(180))
+                }
+                val exit = if (forward) {
+                    slideOutHorizontally(tween(180)) { -it / 3 } + fadeOut(tween(140))
+                } else {
+                    slideOutHorizontally(tween(180)) { it / 3 } + fadeOut(tween(140))
+                }
+                enter togetherWith exit
             },
             label = "aboutPage",
         ) { current ->
@@ -221,16 +235,16 @@ private fun AboutContent(
     )
     Text(
         text = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
-        style = smartisanType().label,
-        color = palette.accentText,
+        style = smartisanType().bodyMedium,
+        color = palette.textSecondary,
     )
     Text(
         text = stringResource(R.string.about_description),
         style = smartisanType().bodyMedium,
-        color = palette.textBody,
+        color = palette.textSecondary,
     )
     HorizontalDivider(
-        color = palette.divider,
+        color = palette.separator,
         thickness = dimensionResource(R.dimen.s_hairline),
     )
     Text(
@@ -241,16 +255,16 @@ private fun AboutContent(
     Text(
         text = stringResource(R.string.about_copyright),
         style = smartisanType().bodyMedium,
-        color = palette.textBody,
+        color = palette.textSecondary,
     )
     Text(
         text = stringResource(R.string.about_license),
         style = smartisanType().bodyMedium,
-        color = palette.textBody,
+        color = palette.textSecondary,
     )
     Text(
         text = stringResource(R.string.about_source),
-        style = smartisanType().label,
+        style = smartisanType().body,
         color = palette.accentText,
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -277,7 +291,7 @@ private fun AboutContent(
     Text(
         text = stringResource(R.string.about_tech),
         style = smartisanType().caption,
-        color = palette.textHint,
+        color = palette.textTertiary,
     )
 }
 
@@ -325,7 +339,7 @@ private fun SmartisanHeaderTextButton(
         )
         Text(
             text = text,
-            style = smartisanType().caption,
+            style = smartisanType().bodySmall,
             color = palette.accentText,
         )
     }
@@ -334,64 +348,46 @@ private fun SmartisanHeaderTextButton(
 @Composable
 fun UsageDialog(onDismiss: () -> Unit) {
     val palette = LocalSmartisan.current
-    val hairlinePx = with(LocalDensity.current) {
-        dimensionResource(R.dimen.s_hairline).toPx()
-    }
     SmartisanDialogFrame(onDismiss = onDismiss) { close ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(dimensionResource(R.dimen.s_dialog_header_height))
-                .background(palette.dialogHeader)
-                .drawBehind {
-                    drawLine(
-                        color = palette.dialogHeaderBorder,
-                        start = Offset(0f, size.height),
-                        end = Offset(size.width, size.height),
-                        strokeWidth = hairlinePx,
-                    )
-                },
-            contentAlignment = Alignment.Center,
+                .padding(
+                    top = dimensionResource(R.dimen.s_dialog_body_padding),
+                    bottom = dimensionResource(R.dimen.s_dialog_body_padding),
+                    start = dimensionResource(R.dimen.s_dialog_body_padding),
+                    end = dimensionResource(R.dimen.s_dialog_body_padding),
+                ),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = stringResource(R.string.menu_help),
                 style = smartisanType().dialogTitle,
-                color = palette.textTitle,
+                color = palette.text,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.usage),
+                style = smartisanType().bodySmall,
+                color = palette.textSecondary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = dimensionResource(R.dimen.item_spacing)),
             )
         }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(palette.card)
-                .padding(dimensionResource(R.dimen.s_dialog_body_padding)),
-        ) {
-            Text(
-                text = stringResource(R.string.usage),
-                style = smartisanType().body,
-                color = palette.textBody,
-            )
-        }
-        Row(
+                .height(dimensionResource(R.dimen.s_hairline))
+                .background(palette.separator),
+        )
+        SmartisanDialogButton(
+            text = stringResource(R.string.help_confirm),
+            primary = true,
+            onClick = close,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(dimensionResource(R.dimen.s_dialog_button_height))
-                .background(palette.dialogAction)
-                .drawBehind {
-                    drawLine(
-                        color = palette.dialogActionBorder,
-                        start = Offset(0f, 0f),
-                        end = Offset(size.width, 0f),
-                        strokeWidth = hairlinePx,
-                    )
-                },
-        ) {
-            SmartisanDialogButton(
-                text = stringResource(R.string.help_confirm),
-                primary = true,
-                onClick = close,
-                modifier = Modifier.weight(1f),
-            )
-        }
+                .height(dimensionResource(R.dimen.s_dialog_button_height)),
+        )
     }
 }
 

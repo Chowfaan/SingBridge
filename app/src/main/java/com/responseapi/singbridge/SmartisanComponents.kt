@@ -2,17 +2,18 @@ package com.responseapi.singbridge
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +38,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -45,7 +48,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -53,9 +55,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,67 +70,71 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import kotlinx.coroutines.launch
 
-private val SmartisanDecelEasing = CubicBezierEasing(0.5f, 1f, 0.89f, 1f)
-private val SmartisanAccelEasing = CubicBezierEasing(0.11f, 0f, 0.5f, 0f)
+private const val PROJECTION_DECELERATION = 0.998f
+
+private fun project(velocity: Float): Float =
+    (velocity / 1000f) * PROJECTION_DECELERATION / (1f - PROJECTION_DECELERATION)
 
 @Composable
 internal fun SmartisanTopBar(
     title: String,
+    collapsed: Boolean,
+    modifier: Modifier = Modifier,
     actions: @Composable () -> Unit = {},
 ) {
     val palette = LocalSmartisan.current
-    val shadowHeight = dimensionResource(R.dimen.s_appbar_shadow_height)
-    Column(modifier = Modifier.fillMaxWidth()) {
+    val titleAlpha by animateFloatAsState(
+        targetValue = if (collapsed) 1f else 0f,
+        animationSpec = spring(dampingRatio = 1f, stiffness = 600f),
+        label = "compactTitleAlpha",
+    )
+    val separatorAlpha by animateFloatAsState(
+        targetValue = if (collapsed) 1f else 0f,
+        animationSpec = spring(dampingRatio = 1f, stiffness = 600f),
+        label = "topSeparatorAlpha",
+    )
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(palette.barMaterial),
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(palette.appBar),
+                .statusBarsPadding()
+                .height(dimensionResource(R.dimen.s_appbar_height)),
         ) {
+            Text(
+                text = title,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .alpha(titleAlpha)
+                    .padding(horizontal = dimensionResource(R.dimen.s_title_side)),
+                style = smartisanType().appBarTitle,
+                color = palette.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .height(dimensionResource(R.dimen.s_appbar_height)),
+                    .align(Alignment.CenterEnd)
+                    .padding(end = dimensionResource(R.dimen.s_appbar_edge)),
             ) {
-                Text(
-                    text = title,
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(
-                            start = dimensionResource(R.dimen.screen_padding),
-                            end = dimensionResource(R.dimen.s_title_side),
-                        ),
-                    style = smartisanType().appBarTitle,
-                    color = palette.textTitle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = dimensionResource(R.dimen.s_appbar_edge)),
-                    contentAlignment = Alignment.CenterEnd,
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(
+                        dimensionResource(R.dimen.s_appbar_icon_gap)
+                    ),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(
-                            dimensionResource(R.dimen.s_appbar_icon_gap)
-                        ),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        actions()
-                    }
+                    actions()
                 }
             }
         }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(shadowHeight)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(palette.appBarShadow, palette.appBarShadowMid, Color.Transparent),
-                    )
-                ),
+                .height(dimensionResource(R.dimen.s_hairline))
+                .background(palette.separator.copy(alpha = separatorAlpha)),
         )
     }
 }
@@ -138,11 +148,12 @@ internal fun SmartisanIconButton(
     tint: Color? = null,
 ) {
     val palette = LocalSmartisan.current
+    val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 1.33f else 1f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = 800f),
+        targetValue = if (pressed) 0.88f else 1f,
+        animationSpec = spring(dampingRatio = 1f, stiffness = 900f),
         label = "barIconScale",
     )
     Box(
@@ -152,7 +163,10 @@ internal fun SmartisanIconButton(
             .clickable(
                 interactionSource = interaction,
                 indication = null,
-                onClick = onClick,
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -178,8 +192,14 @@ internal fun SmartisanPrimaryButton(
     onClick: () -> Unit,
 ) {
     val palette = LocalSmartisan.current
+    val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = spring(dampingRatio = 1f, stiffness = 700f),
+        label = "primaryButtonScale",
+    )
     val shape = RoundedCornerShape(dimensionResource(R.dimen.s_button_radius))
     val hairline = dimensionResource(R.dimen.s_hairline)
     val height = dimensionResource(R.dimen.s_button_height)
@@ -187,13 +207,17 @@ internal fun SmartisanPrimaryButton(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .alpha(if (enabled) 1f else 0.3f)
+            .alpha(if (enabled) 1f else 0.35f)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .shadow(
                 elevation = dimensionResource(R.dimen.s_button_shadow),
                 shape = shape,
                 clip = false,
-                ambientColor = palette.cardShadow,
-                spotColor = palette.cardShadow,
+                ambientColor = palette.shadow,
+                spotColor = palette.shadow,
             )
             .clip(shape)
             .background(
@@ -203,16 +227,15 @@ internal fun SmartisanPrimaryButton(
                     Brush.verticalGradient(listOf(palette.accentTop, palette.accentBottom))
                 }
             )
-            .border(
-                width = hairline,
-                color = if (pressed) palette.accentPressedBorder else palette.accentBorder,
-                shape = shape,
-            )
+            .border(hairline, palette.accentBottom, shape)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
                 enabled = enabled,
-                onClick = onClick,
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -246,8 +269,14 @@ internal fun SmartisanRoundButton(
     onClick: () -> Unit,
 ) {
     val palette = LocalSmartisan.current
+    val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.9f else 1f,
+        animationSpec = spring(dampingRatio = 1f, stiffness = 800f),
+        label = "roundButtonScale",
+    )
     val hairline = dimensionResource(R.dimen.s_hairline)
     Box(
         modifier = Modifier
@@ -256,13 +285,20 @@ internal fun SmartisanRoundButton(
             .clickable(
                 interactionSource = interaction,
                 indication = null,
-                onClick = onClick,
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
             ),
         contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier = Modifier
                 .size(dimensionResource(R.dimen.s_round_button_size))
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
                 .shadow(
                     elevation = dimensionResource(R.dimen.s_round_button_shadow),
                     shape = CircleShape,
@@ -321,6 +357,7 @@ internal fun SmartisanSwitch(
     enabled: Boolean = true,
 ) {
     val palette = LocalSmartisan.current
+    val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val width = dimensionResource(R.dimen.s_switch_width)
@@ -331,31 +368,25 @@ internal fun SmartisanSwitch(
     var dragFraction by remember { mutableStateOf<Float?>(null) }
     val settled by animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
-        animationSpec = tween(70, easing = LinearEasing),
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = 600f),
         label = "switchThumb",
     )
     val position = dragFraction ?: settled
     Box(
         modifier = modifier
             .size(width, height)
-            .alpha(if (enabled) 1f else 0.75f)
+            .alpha(if (enabled) 1f else 0.5f)
             .clip(CircleShape)
             .background(palette.switchTrack)
-            .drawBehind {
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(palette.insetShadow, Color.Transparent),
-                        startY = 0f,
-                        endY = size.height * 0.6f,
-                    )
-                )
-            }
             .border(hairline, palette.switchBorder, CircleShape)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
                 enabled = enabled,
-                onClick = { onCheckedChange(!checked) },
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onCheckedChange(!checked)
+                },
             )
             .pointerInput(enabled, checked) {
                 if (!enabled) return@pointerInput
@@ -368,7 +399,10 @@ internal fun SmartisanSwitch(
                     onDragEnd = {
                         val next = (dragFraction ?: 0f) >= 0.5f
                         dragFraction = null
-                        if (next != checked) onCheckedChange(next)
+                        if (next != checked) {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onCheckedChange(next)
+                        }
                     },
                     onDragCancel = { dragFraction = null },
                 )
@@ -460,6 +494,18 @@ internal fun SmartisanMenu(
     val shape = RoundedCornerShape(dimensionResource(R.dimen.s_menu_radius))
     val offsetDp = dimensionResource(R.dimen.s_menu_offset)
     val offsetPx = with(LocalDensity.current) { offsetDp.roundToPx() }
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    val scale by animateFloatAsState(
+        targetValue = if (shown) 1f else 0.88f,
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = 600f),
+        label = "menuScale",
+    )
+    val alpha by animateFloatAsState(
+        targetValue = if (shown) 1f else 0f,
+        animationSpec = spring(dampingRatio = 1f, stiffness = 700f),
+        label = "menuAlpha",
+    )
     Popup(
         alignment = Alignment.TopEnd,
         offset = IntOffset(0, offsetPx),
@@ -469,16 +515,22 @@ internal fun SmartisanMenu(
         Column(
             modifier = Modifier
                 .width(dimensionResource(R.dimen.s_menu_width))
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    this.alpha = alpha
+                    transformOrigin = TransformOrigin(1f, 0f)
+                }
                 .shadow(
                     elevation = dimensionResource(R.dimen.s_menu_shadow),
                     shape = shape,
                     clip = false,
-                    ambientColor = palette.cardShadow,
-                    spotColor = palette.cardShadow,
+                    ambientColor = palette.shadow,
+                    spotColor = palette.shadow,
                 )
                 .clip(shape)
-                .background(palette.card)
-                .border(dimensionResource(R.dimen.s_hairline_thin), palette.cardBorder, shape),
+                .background(palette.elevated)
+                .border(dimensionResource(R.dimen.s_hairline_thin), palette.separator, shape),
             content = content,
         )
     }
@@ -492,6 +544,7 @@ internal fun SmartisanMenuItem(
     iconRes: Int? = null,
 ) {
     val palette = LocalSmartisan.current
+    val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     Row(
@@ -503,7 +556,10 @@ internal fun SmartisanMenuItem(
                 interactionSource = interaction,
                 indication = null,
                 enabled = enabled,
-                onClick = onClick,
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
             )
             .padding(horizontal = dimensionResource(R.dimen.s_menu_padding)),
         verticalAlignment = Alignment.CenterVertically,
@@ -520,7 +576,7 @@ internal fun SmartisanMenuItem(
         Text(
             text = text,
             style = smartisanType().menu,
-            color = if (enabled) palette.textTitle else palette.iconDisabled,
+            color = if (enabled) palette.text else palette.iconDisabled,
         )
     }
 }
@@ -529,7 +585,7 @@ internal fun SmartisanMenuItem(
 internal fun SmartisanMenuDivider() {
     val palette = LocalSmartisan.current
     HorizontalDivider(
-        color = palette.divider,
+        color = palette.separator,
         thickness = dimensionResource(R.dimen.s_hairline),
     )
 }
@@ -542,16 +598,15 @@ internal fun SmartisanSheetHeader(
 ) {
     val palette = LocalSmartisan.current
     val hairlinePx = with(LocalDensity.current) {
-        dimensionResource(R.dimen.s_hairline_thin).toPx()
+        dimensionResource(R.dimen.s_hairline).toPx()
     }
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(dimensionResource(R.dimen.s_sheet_header_height))
-            .background(Brush.verticalGradient(listOf(palette.sheetHeaderTop, palette.sheetHeaderBottom)))
             .drawBehind {
                 drawLine(
-                    color = palette.sheetHeaderBorder,
+                    color = palette.separator,
                     start = Offset(0f, size.height),
                     end = Offset(size.width, size.height),
                     strokeWidth = hairlinePx,
@@ -572,8 +627,8 @@ internal fun SmartisanSheetHeader(
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(horizontal = dimensionResource(R.dimen.s_sheet_title_side)),
-            style = smartisanType().smallButton,
-            color = palette.textBody,
+            style = smartisanType().dialogTitle,
+            color = palette.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -596,6 +651,7 @@ internal fun SmartisanSheetButton(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalSmartisan.current
+    val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val shape = RoundedCornerShape(dimensionResource(R.dimen.s_sheet_button_radius))
@@ -605,18 +661,20 @@ internal fun SmartisanSheetButton(
             .height(dimensionResource(R.dimen.s_sheet_button_height))
             .clip(shape)
             .background(if (pressed) palette.pressedRow else palette.card)
-            .border(dimensionResource(R.dimen.s_hairline), palette.cardBorder, shape)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
-                onClick = onClick,
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
             ),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
             style = smartisanType().button,
-            color = palette.textTitle,
+            color = palette.accentText,
         )
     }
 }
@@ -629,23 +687,27 @@ internal fun SmartisanDialogButton(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalSmartisan.current
+    val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     Box(
         modifier = modifier
             .fillMaxHeight()
-            .background(if (pressed) palette.dialogActionPressed else palette.dialogAction)
+            .background(if (pressed) palette.pressedRow else Color.Transparent)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
-                onClick = onClick,
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
             ),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            style = smartisanType().smallButton,
-            color = if (primary) palette.dialogActionText else palette.textTitle,
+            style = smartisanType().button,
+            color = if (primary) palette.accentText else palette.text,
         )
     }
 }
@@ -661,28 +723,25 @@ internal fun SmartisanDialogFrame(
     val scrim = remember { Animatable(0f) }
     val card = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        launch { card.animateTo(1f, tween(120, easing = SmartisanDecelEasing)) }
-        scrim.animateTo(1f, tween(200, easing = SmartisanDecelEasing))
+        launch { card.animateTo(1f, spring(dampingRatio = 1f, stiffness = 500f)) }
+        scrim.animateTo(1f, spring(dampingRatio = 1f, stiffness = 500f))
     }
     val close: () -> Unit = {
         if (!closing) {
             closing = true
             scope.launch {
-                launch { card.animateTo(0f, tween(100, easing = SmartisanAccelEasing)) }
-                scrim.animateTo(0f, tween(200, easing = SmartisanAccelEasing))
+                launch { card.animateTo(0f, spring(dampingRatio = 1f, stiffness = 700f)) }
+                scrim.animateTo(0f, spring(dampingRatio = 1f, stiffness = 700f))
                 onDismiss()
             }
         }
     }
     BackHandler(enabled = true, onBack = close)
     val shape = RoundedCornerShape(dimensionResource(R.dimen.s_dialog_radius))
-    val hairlinePx = with(LocalDensity.current) {
-        dimensionResource(R.dimen.s_hairline).toPx()
-    }
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.6f * scrim.value))
+            .background(palette.overlay.copy(alpha = palette.overlay.alpha * scrim.value))
             .pointerInput(Unit) { detectTapGestures { close() } },
         contentAlignment = Alignment.Center,
     ) {
@@ -692,20 +751,19 @@ internal fun SmartisanDialogFrame(
                 .widthIn(max = dimensionResource(R.dimen.s_dialog_width))
                 .fillMaxWidth()
                 .graphicsLayer {
-                    val scale = 0.88f + 0.12f * card.value
-                    scaleX = scale
-                    scaleY = scale
+                    scaleX = 0.92f + 0.08f * card.value
+                    scaleY = 0.92f + 0.08f * card.value
                     alpha = card.value
                 }
                 .shadow(
                     elevation = dimensionResource(R.dimen.s_dialog_shadow),
                     shape = shape,
                     clip = false,
-                    ambientColor = palette.cardShadow,
-                    spotColor = palette.cardShadow,
+                    ambientColor = palette.shadow,
+                    spotColor = palette.shadow,
                 )
                 .clip(shape)
-                .background(palette.card)
+                .background(palette.dialogBackground)
                 .pointerInput(Unit) { detectTapGestures { } },
         ) {
             content(close)
@@ -717,6 +775,7 @@ internal fun SmartisanDialogFrame(
 internal fun SmartisanSheetFrame(
     onDismiss: () -> Unit,
     heightFraction: Float,
+    header: (@Composable (close: () -> Unit) -> Unit)? = null,
     content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 ) {
     val palette = LocalSmartisan.current
@@ -724,30 +783,63 @@ internal fun SmartisanSheetFrame(
     var closing by remember { mutableStateOf(false) }
     val sheetProgress = remember { Animatable(0f) }
     val scrimProgress = remember { Animatable(0f) }
+    var sheetHeight by remember { mutableIntStateOf(0) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+    val topShape = RoundedCornerShape(
+        topStart = dimensionResource(R.dimen.s_sheet_radius),
+        topEnd = dimensionResource(R.dimen.s_sheet_radius),
+    )
     LaunchedEffect(Unit) {
-        launch { sheetProgress.animateTo(1f, tween(300, easing = SmartisanDecelEasing)) }
-        scrimProgress.animateTo(1f, tween(200, easing = SmartisanDecelEasing))
+        launch { sheetProgress.animateTo(1f, spring(dampingRatio = 0.85f, stiffness = 350f)) }
+        scrimProgress.animateTo(1f, spring(dampingRatio = 1f, stiffness = 500f))
     }
     val close: () -> Unit = {
         if (!closing) {
             closing = true
             scope.launch {
-                launch { sheetProgress.animateTo(0f, tween(250, easing = SmartisanAccelEasing)) }
-                scrimProgress.animateTo(0f, tween(200, easing = SmartisanAccelEasing))
+                launch { sheetProgress.animateTo(0f, spring(dampingRatio = 1f, stiffness = 700f)) }
+                scrimProgress.animateTo(0f, spring(dampingRatio = 1f, stiffness = 700f))
                 onDismiss()
             }
         }
     }
     BackHandler(enabled = true, onBack = close)
-    val topShape = RoundedCornerShape(
-        topStart = dimensionResource(R.dimen.s_sheet_radius),
-        topEnd = dimensionResource(R.dimen.s_sheet_radius),
-    )
+    val dragState = rememberDraggableState { delta ->
+        dragOffset = (dragOffset + delta).coerceAtLeast(0f)
+    }
+    val handleDrag: (Float) -> Unit = { velocity ->
+        val projected = dragOffset + project(velocity)
+        if (projected > sheetHeight * 0.4f || velocity > 900f) {
+            scope.launch {
+                animate(
+                    initialValue = dragOffset,
+                    targetValue = sheetHeight.toFloat().coerceAtLeast(1f),
+                    initialVelocity = velocity,
+                    animationSpec = spring(dampingRatio = 1f, stiffness = 500f),
+                ) { value, _ -> dragOffset = value }
+                onDismiss()
+            }
+        } else {
+            scope.launch {
+                animate(
+                    initialValue = dragOffset,
+                    targetValue = 0f,
+                    initialVelocity = velocity,
+                    animationSpec = spring(dampingRatio = 0.8f, stiffness = 500f),
+                ) { value, _ -> dragOffset = value }
+            }
+        }
+    }
     Box(modifier = Modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.6f * scrimProgress.value))
+                .background(
+                    palette.overlay.copy(
+                        alpha = palette.overlay.alpha * scrimProgress.value *
+                            (1f - (dragOffset / sheetHeight.coerceAtLeast(1).toFloat())).coerceIn(0f, 1f)
+                    )
+                )
                 .pointerInput(Unit) { detectTapGestures { close() } },
         )
         Column(
@@ -755,11 +847,48 @@ internal fun SmartisanSheetFrame(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .fillMaxHeight(heightFraction)
-                .graphicsLayer { translationY = (1f - sheetProgress.value) * size.height }
+                .onSizeChanged { sheetHeight = it.height }
+                .graphicsLayer {
+                    translationY = (1f - sheetProgress.value) * size.height + dragOffset
+                }
                 .clip(topShape)
                 .background(palette.sheetBody)
                 .pointerInput(Unit) { detectTapGestures { } },
         ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .draggable(
+                        state = dragState,
+                        orientation = Orientation.Vertical,
+                        onDragStopped = handleDrag,
+                    ),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(vertical = dimensionResource(R.dimen.small_spacing))
+                        .size(
+                            width = dimensionResource(R.dimen.s_sheet_grabber_width),
+                            height = dimensionResource(R.dimen.s_sheet_grabber_height),
+                        )
+                        .clip(CircleShape)
+                        .background(palette.textTertiary),
+                )
+            }
+            if (header != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .draggable(
+                            state = dragState,
+                            orientation = Orientation.Vertical,
+                            onDragStopped = handleDrag,
+                        ),
+                ) {
+                    header(close)
+                }
+            }
             content(close)
         }
     }
